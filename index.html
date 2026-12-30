@@ -90,12 +90,22 @@
     table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; }
     th, td { padding: 13px 8px; border-bottom: 1px solid var(--line); }
     th { font-size: .8rem; font-weight: 600; color: var(--muted); background: #f8f9fc; border-top: 1px solid var(--line); }
-    th:first-child, td:first-child { padding-left: 24px; width: 25%; }
-    th:nth-child(2) { width: 17%; }
-    th:nth-child(3) { width: 22%; }
-    th:last-child, td:last-child { text-align: right; padding-right: 24px; width: 108px; }
+    th:first-child, td:first-child { padding-left: 20px; }
+    th:nth-child(2) { width: 21%; }
+    th:nth-child(3) { width: 13%; }
+    th:nth-child(4) { width: 17%; }
+    th:nth-child(5) { width: 102px; }
+    th:last-child, td:last-child { text-align: right; padding-right: 16px; width: 98px; }
     td { font-size: .875rem; overflow-wrap: anywhere; }
     .donor-name { font-weight: 600; }
+    .donor-phone { color: var(--muted); font-size: .84rem; }
+    .donor-phone a {
+      display: inline-block; padding-block: 5px; color: #b51234;
+      font-weight: 600; text-underline-offset: 3px; font-variant-numeric: tabular-nums;
+    }
+    .donor-phone a:hover { text-decoration-thickness: 2px; }
+    .contacts-only th:nth-child(n+3), .contacts-only td:nth-child(n+3) { display: none; }
+    .contacts-only th:nth-child(2) { width: 50%; }
     .donor-group { color: #bf1436; font-weight: 650; }
     .actions { white-space: nowrap; }
     .actions button { padding: 7px; vertical-align: middle; border-radius: 7px; color: var(--muted); }
@@ -125,14 +135,12 @@
       .add { padding: 22px; }
       .illustration { right: -6%; }
       .directory-head, .legend { padding-inline: 16px; }
-      th:first-child, td:first-child { padding-left: 16px; width: 22%; }
-      th:last-child, td:last-child { padding-right: 14px; width: 94px; }
     }
     @media (max-width: 960px) {
       .panels { grid-template-columns: 1fr; }
       #donorForm { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: end; margin-top: 18px; }
       #donorForm .field, #donorForm .primary { margin: 0; }
-      #formMessage { grid-column: 1 / -1; margin: 0; }
+      #donorForm .primary, #formMessage { grid-column: 1 / -1; margin: 0; }
       .illustration { right: -10%; height: 91%; top: 4%; }
       .intro { padding: 24px; min-height: 152px; }
     }
@@ -142,6 +150,9 @@
       .illustration { right: -15%; height: 84%; top: 8%; }
       .pulse { display: none; }
       .directory-head { flex-wrap: wrap; }
+      .legend { column-gap: 14px; }
+    }
+    @media (max-width: 720px), (min-width: 961px) and (max-width: 1160px) {
       thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       table, tbody { display: block; }
       tbody tr {
@@ -149,11 +160,12 @@
         gap: 6px 12px; padding: 14px 16px; border-top: 1px solid var(--line);
       }
       tbody tr td, tbody tr td:first-child, tbody tr td:last-child { width: auto; padding: 0; border: 0; }
-      .donor-date { grid-column: 1; font-size: .82rem; color: var(--muted); }
+      .donor-phone { grid-column: 1; grid-row: 2; }
+      .donor-date { grid-column: 1 / 3; grid-row: 3; font-size: .82rem; color: var(--muted); }
       .donor-date::before { content: "Last donation "; }
-      .donor-group, .donor-status { text-align: center; }
-      .actions { grid-column: 3; grid-row: 1 / 3; }
-      .legend { column-gap: 14px; }
+      .donor-group, .donor-status { grid-column: 2; text-align: center; }
+      .actions { grid-column: 3; grid-row: 1 / 4; }
+      .contacts-only tr { grid-template-columns: 1fr; }
     }
     @media (max-width: 590px) {
       .wrap { width: calc(100% - 32px); }
@@ -256,6 +268,12 @@
             <input id="donorName" name="name" type="text" placeholder="Enter full name" required pattern=".*\S.*" title="Enter a name, not just spaces.">
           </div>
           <div class="field">
+            <label for="donorPhone">Phone number</label>
+            <input id="donorPhone" name="phone" type="tel" dir="ltr" required
+                   placeholder="Enter phone number" pattern="\+?[ \(\)\-]*[0-9০-৯][0-9০-৯ \(\)\-]*"
+                   title="Enter a phone number with an optional country code.">
+          </div>
+          <div class="field">
             <label for="bloodGroup">Blood group</label>
             <div class="select">
               <select id="bloodGroup" name="bloodGroup" required>
@@ -300,6 +318,7 @@
           <thead>
             <tr>
               <th scope="col">Donor name</th>
+              <th scope="col">Phone number</th>
               <th scope="col">Blood group</th>
               <th scope="col">Last donation</th>
               <th scope="col">Status</th>
@@ -343,6 +362,7 @@
   <template id="donorRow">
     <tr>
       <td class="donor-name"></td>
+      <td class="donor-phone">Not provided</td>
       <td class="donor-group"></td>
       <td class="donor-date"></td>
       <td class="donor-status"><span class="status"></span></td>
@@ -388,8 +408,58 @@
       input.addEventListener('focus', refreshPageDate);
     });
 
+    function storedDonors() {
+      try {
+        const records = JSON.parse(localStorage.getItem('donors') || '[]');
+        return Array.isArray(records) ? records.filter(record => record && typeof record === 'object') : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function showPhone(row, donor) {
+      const cell = row.querySelector('.donor-phone');
+      if (!cell || !donor) return;
+      const phone = String(donor.phone || donor.phoneNumber || '').trim();
+      // Keep the original formatting on screen and use ASCII digits for the dialer.
+      const digits = phone.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g, '');
+      if (!digits) {
+        cell.textContent = 'Not provided';
+        return;
+      }
+      const link = document.createElement('a');
+      link.href = 'tel:' + (phone.startsWith('+') ? '+' : '') + digits;
+      link.dir = 'ltr';
+      link.textContent = phone;
+      link.setAttribute('aria-label', 'Call ' + donor.name + ' at ' + phone);
+      cell.replaceChildren(link);
+    }
+
+    // Match by ID so filtering or sorting never assigns another donor's number.
+    const phoneRows = document.getElementById('donorList');
+    const phoneObserver = new MutationObserver(() => {
+      const byId = new Map(storedDonors().map(donor => [String(donor.id), donor]));
+      for (const row of phoneRows.querySelectorAll('tr[data-id]')) {
+        showPhone(row, byId.get(row.dataset.id));
+      }
+    });
+    phoneObserver.observe(phoneRows, { childList: true });
+
     function showListUnavailable() {
       document.getElementById('filterBloodGroup').disabled = true;
+      // Keep saved contacts callable if the list script is unavailable.
+      const donors = storedDonors();
+      if (donors.length) {
+        phoneObserver.disconnect();
+        phoneRows.closest('table').classList.add('contacts-only');
+        for (const donor of donors) {
+          const row = document.getElementById('donorRow').content.firstElementChild.cloneNode(true);
+          row.querySelector('.donor-name').textContent = donor.name;
+          showPhone(row, donor);
+          phoneRows.append(row);
+        }
+        return;
+      }
       document.getElementById('emptyTitle').textContent = 'Donor list unavailable';
       document.getElementById('emptyHint').textContent = 'Reload the page to try again.';
     }
