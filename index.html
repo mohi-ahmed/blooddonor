@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blood Donor List | Blood Donation Club</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36'%3E%3Cpath fill='%23dc2345' d='M16 0Q2 16 2 22a14 14 0 0 0 28 0Q30 16 16 0'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1a2335;
+      --muted: #596579;
+      --line: #e4e8ef;
+      --red: #d91f41;
+      --blush: #fff0f2;
+      font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: #f6f8fb;
+    }
+    * { box-sizing: border-box; }
+    body, h1, h2, p { margin: 0; }
+    button, input, select { font: inherit; color: inherit; }
+    button, select { cursor: pointer; }
+    button { border: 0; background: transparent; }
+    button:disabled, select:disabled { cursor: not-allowed; }
+    button:not(:disabled):active { transform: translateY(1px); }
+    :focus-visible { outline: 3px solid #aa193c; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .wrap { width: min(1140px, 92%); margin-inline: auto; }
+    .icon {
+      width: 20px; height: 20px; flex: none;
+      fill: none; stroke: currentColor; stroke-width: 1.8;
+      stroke-linejoin: round; stroke-linecap: round;
+    }
+    header { background: white; border-bottom: 1px solid var(--line); }
+    header .wrap, .directory-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    header .wrap { min-height: 74px; }
+    .brand, #today, h2, .button, .privacy, .legend, .status {
+      display: flex; align-items: center; gap: 9px;
+    }
+    .brand { font-size: 1.2rem; font-weight: 700; letter-spacing: -.035em; }
+    #today, .privacy { color: var(--muted); font-size: .875rem; }
+    #today .icon, .privacy .icon { width: 17px; height: 17px; }
+    main { padding-block: 30px; }
+    .intro {
+      position: relative; overflow: hidden; isolation: isolate;
+      display: grid; align-content: center; min-height: 178px;
+      padding: 32px 38px; border-radius: 18px;
+      background: linear-gradient(100deg, #fff1f2 10%, #ffe5e8);
+    }
+    .illustration { position: absolute; z-index: -1; height: 100%; right: 0; top: 0; overflow: visible; }
+    h1 { font-size: clamp(2rem, 3.3vw, 2.7rem); line-height: 1.16; letter-spacing: -.045em; }
+    .intro p { margin-top: 9px; font-size: 1.04rem; color: #53596a; }
+    .panels { display: grid; grid-template-columns: minmax(310px, 31.5%) minmax(0, 1fr); gap: 24px; margin-top: 24px; }
+    .panel, dialog {
+      background: white; border-radius: 16px; border: 1px solid var(--line);
+      box-shadow: 0 3px 9px rgb(30 45 76 / 4%); color: var(--ink);
+    }
+    .add, dialog { padding: 26px; }
+    h2 { font-size: 1.23rem; letter-spacing: -.025em; line-height: 1.35; font-weight: 650; }
+    h2 .icon { width: 23px; height: 23px; color: var(--red); }
+    label { display: block; font-size: .875rem; font-weight: 600; margin-bottom: 7px; }
+    .field { margin-top: 18px; }
+    .field:first-child { margin-top: 24px; }
+    input, select, .button {
+      width: 100%; min-width: 0; min-height: 46px;
+      padding: 10px 13px; border: 1px solid #d5dbe4; border-radius: 9px;
+      font-size: .92rem; background: white;
+    }
+    input::placeholder, input:invalid, select:invalid { color: #687284; opacity: 1; }
+    option { color: var(--ink); }
+    input[type="date"] { display: block; appearance: none; }
+    input::-webkit-date-and-time-value { text-align: left; }
+    input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .7; }
+    .select { position: relative; }
+    .select .icon { position: absolute; top: 50%; translate: 0 -50%; pointer-events: none; color: var(--muted); }
+    .chevron { right: 12px; width: 16px; height: 16px; }
+    select { appearance: none; padding-right: 36px; }
+    input:hover, select:enabled:hover { border-color: #a0a9b8; }
+    .button { justify-content: center; font-weight: 600; }
+    .primary { background: var(--red); border-color: transparent; color: white; }
+    .primary:hover { background: #bd1232; }
+    #donorForm .primary { margin-top: 24px; }
+    .message { color: #b51234; font-size: .875rem; margin-top: 12px; }
+    .message:empty { display: none; }
+    .directory { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+    .directory-head { padding: 20px 24px; }
+    .filter .icon:first-child { left: 12px; width: 17px; height: 17px; }
+    .filter select { min-height: 39px; padding: 8px 36px 8px 36px; font-size: .875rem; font-weight: 500; }
+    table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; }
+    th, td { padding: 13px 8px; border-bottom: 1px solid var(--line); }
+    th { font-size: .8rem; font-weight: 600; color: var(--muted); background: #f8f9fc; border-top: 1px solid var(--line); }
+    th:first-child, td:first-child { padding-left: 24px; width: 25%; }
+    th:nth-child(2) { width: 17%; }
+    th:nth-child(3) { width: 22%; }
+    th:last-child, td:last-child { text-align: right; padding-right: 24px; width: 108px; }
+    td { font-size: .875rem; overflow-wrap: anywhere; }
+    .donor-name { font-weight: 600; }
+    .donor-group { color: #bf1436; font-weight: 650; }
+    .actions { white-space: nowrap; }
+    .actions button { padding: 7px; vertical-align: middle; border-radius: 7px; color: var(--muted); }
+    .actions button:hover { background: #f2f4f8; }
+    .actions .icon { width: 18px; height: 18px; display: block; }
+    .actions [data-action="delete"] { color: var(--red); }
+    .actions [data-action="delete"]:hover { background: var(--blush); }
+    #emptyState { flex: 1; display: grid; place-items: center; align-content: center; padding: 30px 20px; text-align: center; }
+    .directory:has(#donorList > tr) #emptyState { display: none; }
+    #emptyState strong { font-size: 1.06rem; font-weight: 650; margin: 10px 0 4px; }
+    #emptyState p { color: var(--muted); font-size: .9rem; }
+    .legend {
+      margin-top: auto; padding: 16px 24px; gap: 12px 26px; flex-wrap: wrap;
+      font-size: .81rem; color: var(--muted); border-top: 1px solid var(--line);
+    }
+    .legend > span { display: flex; align-items: center; gap: 8px; }
+    .status { display: inline-flex; gap: 6px; border-radius: 20px; font-weight: 600; font-size: .78rem; padding: 4px 10px; white-space: nowrap; }
+    .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .can-give { color: #09744e; background: #e5f7ef; }
+    .not-yet { color: #965500; background: #fff3d9; }
+    .privacy { justify-content: center; margin-top: 24px; font-size: .82rem; gap: 6px; }
+    dialog { width: min(390px, 92%); }
+    dialog::backdrop { background: rgb(18 26 43 / 40%); }
+    .dialog-buttons { display: flex; margin-top: 22px; gap: 12px; }
+    @media (max-width: 1050px) {
+      .panels { gap: 16px; }
+      .add { padding: 22px; }
+      .illustration { right: -6%; }
+      .directory-head, .legend { padding-inline: 16px; }
+      th:first-child, td:first-child { padding-left: 16px; width: 22%; }
+      th:last-child, td:last-child { padding-right: 14px; width: 94px; }
+    }
+    @media (max-width: 960px) {
+      .panels { grid-template-columns: 1fr; }
+      #donorForm { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: end; margin-top: 18px; }
+      #donorForm .field, #donorForm .primary { margin: 0; }
+      #formMessage { grid-column: 1 / -1; margin: 0; }
+      .illustration { right: -10%; height: 91%; top: 4%; }
+      .intro { padding: 24px; min-height: 152px; }
+    }
+    @media (max-width: 720px) {
+      #today { font-size: .8rem; }
+      .intro p { max-width: 56%; font-size: .94rem; }
+      .illustration { right: -15%; height: 84%; top: 8%; }
+      .pulse { display: none; }
+      .directory-head { flex-wrap: wrap; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      table, tbody { display: block; }
+      tbody tr {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center;
+        gap: 6px 12px; padding: 14px 16px; border-top: 1px solid var(--line);
+      }
+      tbody tr td, tbody tr td:first-child, tbody tr td:last-child { width: auto; padding: 0; border: 0; }
+      .donor-date { grid-column: 1; font-size: .82rem; color: var(--muted); }
+      .donor-date::before { content: "Last donation "; }
+      .donor-group, .donor-status { text-align: center; }
+      .actions { grid-column: 3; grid-row: 1 / 3; }
+      .legend { column-gap: 14px; }
+    }
+    @media (max-width: 590px) {
+      .wrap { width: calc(100% - 32px); }
+      header .wrap { min-height: 62px; }
+      .brand { font-size: 1rem; gap: 6px; }
+      .brand svg { width: 26px; }
+      #today .icon { display: none; }
+      main { padding-block: 16px 24px; }
+      .intro { min-height: 138px; padding: 18px; }
+      h1 { font-size: clamp(1.33rem, 5.9vw, 1.85rem); }
+      .intro p { font-size: .87rem; margin-top: 6px; }
+      .illustration { height: auto; width: 83%; top: 50%; translate: 0 -50%; right: -14%; }
+      .panels { margin-top: 16px; }
+      .add { padding: 19px; }
+      #donorForm { grid-template-columns: 1fr; gap: 14px; }
+      input, select { font-size: 1rem; }
+      .directory-head { padding-block: 16px; }
+      .filter { width: 100%; }
+      .legend { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .privacy { font-size: .76rem; margin-top: 18px; }
+    }
+    @media (max-width: 385px) {
+      .brand { font-size: .94rem; }
+      #today { font-size: .72rem; }
+      .actions { display: flex; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true">
+          <path fill="#df2143" d="M17 1C14 5 2 17 2 24a15 15 0 1 0 30 0C32 17 20 5 17 1Z"/>
+          <path fill="white" d="M17 32c-2-2-8-6-8-10a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 4-6 8-8 10Z"/>
+        </svg>
+        Blood Donation Club
+      </div>
+      <div id="today">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="16" rx="3"/>
+          <path d="M7 3v4m10-4v4M3 11h18"/>
+        </svg>
+        <time id="todayDate"></time>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Blood Donor List</h1>
+      <p>Find out who can give blood today.</p>
+      <svg class="illustration" viewBox="0 0 510 180" aria-hidden="true">
+        <defs>
+          <linearGradient id="blood" x2="0.7" y2="1">
+            <stop stop-color="#ff6570"/><stop offset=".56" stop-color="#f53451"/><stop offset="1" stop-color="#d41038"/>
+          </linearGradient>
+          <linearGradient id="tube">
+            <stop stop-color="#ffb1ba" stop-opacity="0"/><stop offset=".56" stop-color="#f65c70"/><stop offset="1" stop-color="#dc1e43"/>
+          </linearGradient>
+          <g id="drop">
+            <path fill="url(#blood)" d="M0 -22C-6-13-15-5-15 4a15 15 0 0 0 30 0C15-5 6-13 0-22Z"/>
+            <path d="M-9 4q0 6 5 8" stroke="white" stroke-opacity=".7" stroke-width="3" stroke-linecap="round" fill="none"/>
+          </g>
+        </defs>
+        <circle cx="323" cy="112" r="144" fill="#ffdae0"/>
+        <circle cx="323" cy="112" r="111" fill="#ffced5"/>
+        <path class="pulse" d="M0 106h90l13-20 14 41 18-76 18 55h51" fill="none" stroke="url(#tube)" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M201 106c32 0 44-52 70-52 13 0 22 8 22 21 0 25-33 47-57 64-23-17-57-39-57-64 0-24 33-30 47-9l10 13"
+              fill="none" stroke="#ee4760" stroke-width="4" stroke-linecap="round"/>
+        <path d="M236 139q28 22 58 22h20q25 0 25-22" fill="none" stroke="#e82a4a" stroke-width="4" stroke-linecap="round"/>
+        <g transform="rotate(10 343 83)">
+          <rect x="296" y="21" width="99" height="120" rx="19" fill="#d83e54" opacity=".13"/>
+          <path fill="#fffafa" stroke="#ef8898" stroke-width="2.5" d="M310 21h65q14 0 14 14v84q0 15-15 15h-63q-15 0-15-15V35q0-14 14-14Z"/>
+          <path d="M301 61q19-7 42-1t41-1v59q0 11-11 11h-61q-11 0-11-11Z" fill="url(#blood)"/>
+          <rect x="331" y="29" width="23" height="6" rx="3" fill="#f4b1ba"/>
+          <path d="M307 47h10m-10 9h6m-6 9h10m-10 9h6" fill="none" stroke="#ce294b" stroke-width="2" stroke-linecap="round"/>
+          <rect x="321" y="70" width="44" height="40" rx="7" fill="white"/>
+          <path d="M343 79v22m-11-11h22" stroke="#ef2a48" stroke-width="8" stroke-linejoin="round"/>
+          <rect x="321" y="133" width="12" height="13" rx="3" fill="#ff9ba8" stroke="#e7415c" stroke-width="2"/>
+          <rect x="348" y="133" width="12" height="13" rx="3" fill="#ff9ba8" stroke="#e7415c" stroke-width="2"/>
+        </g>
+        <use href="#drop" transform="translate(422 117) rotate(14) scale(1.18)"/>
+        <use href="#drop" transform="translate(260 25) rotate(-16) scale(.55)"/>
+        <path stroke="#ff8497" stroke-width="4" stroke-linecap="round" d="M447 49v14m-7-7h14M161 133v10m-5-5h10M408 154v8m-4-4h8"/>
+        <circle cx="465" cy="106" r="4" fill="#ffb2bd"/><circle cx="190" cy="32" r="5" fill="#ffb2bd"/>
+      </svg>
+    </div>
+
+    <div class="panels">
+      <section class="panel add" aria-labelledby="addTitle">
+        <h2 id="addTitle">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 3 1m4-3v6m-3-3h6"/>
+          </svg>
+          Add a donor
+        </h2>
+        <form id="donorForm" autocomplete="off">
+          <div class="field">
+            <label for="donorName">Donor name</label>
+            <input id="donorName" name="name" type="text" placeholder="Enter full name" required pattern=".*\S.*" title="Enter a name, not just spaces.">
+          </div>
+          <div class="field">
+            <label for="bloodGroup">Blood group</label>
+            <div class="select">
+              <select id="bloodGroup" name="bloodGroup" required>
+                <option value="" disabled selected>Select blood group</option>
+                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+              </select>
+              <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+          </div>
+          <div class="field">
+            <label for="lastDonation">Last donation date</label>
+            <input id="lastDonation" name="lastDonation" type="date" required>
+          </div>
+          <button class="button primary" type="submit">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Add donor
+          </button>
+          <p class="message" id="formMessage" role="status"></p>
+        </form>
+      </section>
+
+      <section class="panel directory" aria-labelledby="listTitle">
+        <div class="directory-head">
+          <h2 id="listTitle">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 3a4 4 0 0 1 0 8m2 4a4 4 0 0 1 4 4v2"/>
+            </svg>
+            Donor list
+          </h2>
+          <div class="select filter">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v2l-6 7v6l-4 2v-8L4 6Z"/></svg>
+            <select id="filterBloodGroup" aria-label="Filter by blood group">
+              <option value="">All blood groups</option>
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+            </select>
+            <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+        </div>
+        <table aria-labelledby="listTitle">
+          <thead>
+            <tr>
+              <th scope="col">Donor name</th>
+              <th scope="col">Blood group</th>
+              <th scope="col">Last donation</th>
+              <th scope="col">Status</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="donorList"></tbody>
+        </table>
+        <div id="emptyState" role="status">
+          <svg width="124" height="96" viewBox="0 0 124 96" aria-hidden="true">
+            <ellipse cx="61" cy="86" rx="44" ry="5" fill="#f6e4e7"/>
+            <circle cx="61" cy="47" r="43" fill="#fff2f4"/>
+            <g transform="rotate(-8 57 49)">
+              <rect x="30" y="13" width="55" height="71" rx="7" fill="#ffc4cd" stroke="#f591a1" stroke-width="1.5"/>
+              <rect x="35" y="19" width="45" height="59" rx="4" fill="#fff"/>
+              <rect x="45" y="9" width="25" height="12" rx="4" fill="#fa8092"/>
+              <path d="M43 34h23M43 44h29M43 54h21M43 64h14" stroke="#ffccd4" stroke-width="3.5" stroke-linecap="round"/>
+            </g>
+            <use href="#drop" transform="translate(85 65) scale(.94)"/>
+            <path stroke="#f693a3" stroke-linecap="round" stroke-width="2.5" d="M98 19v8m-4-4h8M15 58v7m-3.5-3.5h7"/>
+            <circle cx="109" cy="49" r="2.5" fill="#ffb4c0"/><circle cx="15" cy="31" r="2" fill="#ffb4c0"/>
+          </svg>
+          <strong id="emptyTitle">No donors yet</strong>
+          <p id="emptyHint">Add a donor to see them here.</p>
+        </div>
+        <div class="legend" aria-label="Time since last donation">
+          <span><span class="status can-give">Can give</span>90 days or more</span>
+          <span><span class="status not-yet">Not yet</span>Less than 90 days</span>
+        </div>
+      </section>
+    </div>
+    <p class="privacy">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v1"/>
+      </svg>
+      Donor records are stored only in this browser.
+    </p>
+  </main>
+
+  <!-- list.js clones this row. change.js handles the buttons by donor ID. -->
+  <template id="donorRow">
+    <tr>
+      <td class="donor-name"></td>
+      <td class="donor-group"></td>
+      <td class="donor-date"></td>
+      <td class="donor-status"><span class="status"></span></td>
+      <td class="actions">
+        <button type="button" data-action="edit" aria-label="Edit last donation date" title="Edit last donation date">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L20 8a2.83 2.83 0 0 0-4-4L4 16v4Zm10-14 4 4"/></svg>
+        </button>
+        <button type="button" data-action="delete" aria-label="Delete donor" title="Delete donor">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 12q0 2 2 2h6q2 0 2-2l1-12M9 7V4q0-1 1-1h4q1 0 1 1v3"/></svg>
+        </button>
+      </td>
+    </tr>
+  </template>
+  <dialog id="editDialog" aria-labelledby="editTitle">
+    <h2 id="editTitle">Edit last donation date</h2>
+    <form id="editForm" method="dialog">
+      <div class="field">
+        <label for="editDate">Last donation date</label>
+        <input id="editDate" name="lastDonation" type="date" required>
+      </div>
+      <div class="dialog-buttons">
+        <button class="button" type="button" onclick="this.closest('dialog').close()">Cancel</button>
+        <button class="button primary" type="submit">Save date</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+    // Use the browser's calendar day for both date controls, including after midnight.
+    function refreshPageDate() {
+      const now = new Date();
+      const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      const display = document.getElementById('todayDate');
+      display.dateTime = localDate;
+      display.textContent = now.toLocaleDateString('en-GB', {
+        day: 'numeric', month: 'short', year: 'numeric'
+      });
+      document.getElementById('lastDonation').max = localDate;
+      document.getElementById('editDate').max = localDate;
+    }
+    refreshPageDate();
+    window.addEventListener('focus', refreshPageDate);
+    document.querySelectorAll('input[type="date"]').forEach(input => {
+      input.addEventListener('focus', refreshPageDate);
+    });
+
+    function showListUnavailable() {
+      document.getElementById('filterBloodGroup').disabled = true;
+      document.getElementById('emptyTitle').textContent = 'Donor list unavailable';
+      document.getElementById('emptyHint').textContent = 'Reload the page to try again.';
+    }
+
+    // Donor information must never be sent to the URL, even if add.js is unavailable.
+    document.getElementById('donorForm').addEventListener('submit', event => {
+      event.preventDefault();
+      if (event.currentTarget.dataset.unavailable) {
+        document.getElementById('formMessage').textContent = 'The form is unavailable. No donor was saved.';
+      }
+    });
+  </script>
+  <script src="add.js" defer onerror="document.getElementById('donorForm').dataset.unavailable = 'true'"></script>
+  <script src="list.js" defer onerror="showListUnavailable()"></script>
+  <script src="change.js" defer></script>
+</body>
+</html>
